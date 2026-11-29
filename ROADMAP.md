@@ -57,8 +57,6 @@ maintenance seeds.
 
 ## Short-term goals (next 1–2 releases)
 
-- **0.1.x patch** — close the remaining documentation and formatter-test gaps:
-  troubleshooting coverage and boundary assertions for output truncation.
 - **0.2.0 follow-up** — resilience groundwork is now shipped: API request
   timeouts and `youtube-transcript-plus` v2.0.1 retry support are present. Keep
   validating edge cases before planning any behavior-changing minor release.
@@ -70,7 +68,7 @@ maintenance seeds.
 ## Known technical debt
 
 Concrete items found while refreshing this roadmap. Each is small and verifiable.
-Items marked **done** were shipped between 2026-W29 and 2026-W41.
+Items marked **done** are no longer candidates for the weekly seed planner.
 
 | ID | Area | Debt | Risk | Status |
 |---|---|---|---|---|
@@ -82,9 +80,9 @@ Items marked **done** were shipped between 2026-W29 and 2026-W41.
 | TD-6 | tests | No `tests/transcript.test.mjs` | Hook/outro regressions land silently | **done** |
 | TD-7 | metadata | No `engines.node` in `package.json` | Runtime floor undocumented | **done** (0.1.x) |
 | TD-8 | deps | `youtube-transcript-plus` 1.x → 2.x (Dependabot **PR #48**) | Misses upstream retry/backoff | **done** (0.1.x) |
-| TD-9 | docs | No `docs/troubleshooting.md` for 403/quota/caption failures | Users and agents lack failure playbooks | open |
+| TD-9 | docs | No troubleshooting guide for 403/quota/caption failures | Users and agents lack failure playbooks | **done** ([PR #90](https://github.com/eiei114/pi-youtube-tools/pull/90)) |
 | TD-10 | observability | `/youtube:status` does not report key `source` (`environment` vs `stored`) | Debugging auth precedence is guesswork | **done** (0.1.x) |
-| TD-11 | tests | No formatter snapshot tests for truncation markers | Output-shape regressions hard to spot | open |
+| TD-11 | tests | Missing regression assertions for formatter output caps and truncation markers | Cap and marker regressions hard to spot | **done** ([PR #91](https://github.com/eiei114/pi-youtube-tools/pull/91)) |
 | TD-12 | docs | No end-to-end "compare three videos" example in `docs/examples.md` | Onboarding gap for multi-tool workflows | **done** (0.1.x) |
 
 ### Open dependency work (as of 2026-W41)
@@ -97,8 +95,7 @@ No dependency migration is currently tracked as open. The former Dependabot
 ## Improvement areas
 
 - **Resilience** — keep timeout and transcript retry behavior covered as upstream dependencies evolve.
-- **Docs** — add `docs/troubleshooting.md`; consider a short "add a new tool" section in `CONTRIBUTING.md`.
-- **Tests** — formatter snapshot tests so truncation markers stay stable.
+- **Docs** — consider a short "add a new tool" section in `CONTRIBUTING.md`.
 - **Maintenance** — keep Dependabot, release guards, and the roadmap synchronized.
 
 ---
@@ -147,18 +144,14 @@ a backlog issue. Seeds are independent unless noted.
 
 ---
 
-### S-13 · Troubleshooting doc for common failures  *(docs, ~45–60 min)*
+### S-13 · Troubleshooting doc for common failures  *(docs, **done**)*
 
-**Fixes:** TD-9
+**Fixes:** TD-9. **Shipped in:** [PR #90](https://github.com/eiei114/pi-youtube-tools/pull/90).
 
-**Why:** Transcript diagnostics (0.1.7) improved runtime feedback, but there is no standalone doc agents or users can reference for 403/quota/caption failures and auth precedence.
-
-- Add `docs/troubleshooting.md` covering: missing API key, 403/quota, disabled YouTube Data API v3, transcript unavailable, and the env-var-vs-stored-key precedence.
-- Link it from `README.md` and `docs/examples.md`.
-
-**Acceptance:**
-- [ ] `docs/troubleshooting.md` exists and is linked from README.
-- [ ] Covers the four failure cases above; `npm run ci` green.
+- [`docs/troubleshooting.md`](docs/troubleshooting.md) covers missing API keys,
+  environment-vs-stored key precedence, HTTP 403 checks (including API enablement
+  and quota), and unavailable transcripts.
+- Both the [README](README.md) and the [examples page](docs/examples.md) link to the guide.
 
 ---
 
@@ -177,18 +170,14 @@ a backlog issue. Seeds are independent unless noted.
 
 ---
 
-### S-15 · Formatter snapshot tests for truncation markers  *(tests, ~30–45 min)*
+### S-15 · Formatter output caps and truncation markers  *(code+tests, **done**)*
 
-**Fixes:** TD-11
+**Fixes:** TD-11. **Shipped in:** [PR #91](https://github.com/eiei114/pi-youtube-tools/pull/91).
 
-**Why:** Output caps and `[truncated N chars]` markers are core to the agent-context contract. A regression in `formatters.ts` is easy to miss without snapshot-style assertions.
-
-- Add snapshot or golden-string tests in `tests/formatters.test.mjs` for `formatSearchMap`, `formatVideoDetailsMap`, and transcript formatting at boundary lengths.
-- Cover the truncation marker format explicitly.
-
-**Acceptance:**
-- [ ] Tests fail if truncation marker format or cap behavior changes unexpectedly.
-- [ ] `npm run ci` green; no change to shipped formatter behavior.
+- The formatter enforces a cap on complete search, video-detail, and transcript output.
+- [`tests/formatters.test.mjs`](tests/formatters.test.mjs) checks the cap and the
+  trailing `[truncated N chars]` marker, including the omitted-character count,
+  for oversized output in each of those paths.
 
 ---
 
