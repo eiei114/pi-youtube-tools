@@ -21,8 +21,8 @@ maintenance seeds.
 | Item | Value |
 |---|---|
 | npm package | [`pi-youtube-tools`](https://www.npmjs.com/package/pi-youtube-tools) |
-| Latest version | **0.1.13** (published 2026-09-30) |
-| Git tag | [`v0.1.13`](https://github.com/eiei114/pi-youtube-tools/releases/tag/v0.1.13) |
+| Latest version | **0.1.20** (published 2026-11-09) |
+| Git tag | [`v0.1.20`](https://github.com/eiei114/pi-youtube-tools/releases/tag/v0.1.20) |
 | Tools | `youtube_search`, `youtube_video_details`, `youtube_transcript` |
 | Commands | `/youtube:login`, `/youtube:status`, `/youtube:logout` |
 | Auth | `YOUTUBE_API_KEY` env var → stored key (`~/.pi/agent/pi-youtube-tools-auth.json`, mode 600) |
