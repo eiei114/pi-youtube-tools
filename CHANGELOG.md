@@ -1,5 +1,9 @@
 # Changelog
 
+All notable changes to this project will be documented in this file.
+
+This project follows semantic versioning.
+
 ## [Unreleased]
 
 ### Fixed
@@ -62,27 +66,21 @@
 
 - chore: periodic patch bump after 7+ days without npm publish
 
-## 0.1.11 - 2026-09-27
+## [0.1.11] - 2026-09-27
 
 - chore: periodic patch bump after 7+ days without npm publish
 
-## 0.1.10 - 2026-09-27
+## [0.1.10] - 2026-09-27
 
 - chore: periodic patch bump after 7+ days without npm publish
 
-## 0.1.9 - 2026-09-27
+## [0.1.9] - 2026-09-27
 
 - chore: periodic patch bump after 7+ days without npm publish
 
-## 0.1.8 - 2026-09-27
+## [0.1.8] - 2026-09-27
 
 - chore: periodic patch bump after 7+ days without npm publish
-
-All notable changes to this project will be documented in this file.
-
-This project follows semantic versioning.
-
-## Unreleased
 
 ## [0.1.7] - 2026-08-25
 

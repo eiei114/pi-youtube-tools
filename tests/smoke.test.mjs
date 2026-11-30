@@ -33,6 +33,54 @@ test("CHANGELOG has no placeholder release dates", () => {
   assert.doesNotMatch(changelog, /YYYY-MM-DD/, "CHANGELOG.md must not contain placeholder release dates");
 });
 
+test("CHANGELOG keeps one preamble under the title and one bracketed Unreleased section", () => {
+  const lines = changelog.split("\n");
+  const preambleLines = [
+    "All notable changes to this project will be documented in this file.",
+    "",
+    "This project follows semantic versioning.",
+  ];
+
+  assert.equal(lines[0], "# Changelog", "CHANGELOG.md must start with the file title");
+  assert.equal(lines[1], "", "the title must be followed by a blank line");
+  assert.deepEqual(
+    lines.slice(2, 5),
+    preambleLines,
+    "the preamble must sit directly under the title, above the Unreleased section",
+  );
+  assert.equal(lines[6], "## [Unreleased]", "the bracketed Unreleased section must follow the preamble");
+  assert.equal(lines[5], "", "the preamble must be followed by a blank line");
+
+  for (const preambleLine of [preambleLines[0], preambleLines[2]]) {
+    const occurrences = changelog.split(preambleLine).length - 1;
+    assert.equal(occurrences, 1, `preamble line must appear exactly once: ${preambleLine}`);
+  }
+
+  const headings = lines.filter((line) => line.startsWith("## "));
+  const unreleasedHeadings = headings.filter((line) => line.includes("Unreleased"));
+
+  assert.equal(unreleasedHeadings.length, 1, "CHANGELOG.md must contain exactly one Unreleased heading");
+  assert.equal(unreleasedHeadings[0], "## [Unreleased]", "the Unreleased heading must be bracketed");
+  assert.equal(headings[0], "## [Unreleased]", "the Unreleased section must precede the first dated release");
+});
+
+test("CHANGELOG release headings all use the bracketed version and date form", () => {
+  const releaseHeadings = changelog
+    .split("\n")
+    .filter((line) => line.startsWith("## "))
+    .slice(1);
+
+  assert.ok(releaseHeadings.length > 0, "CHANGELOG.md must contain dated release sections");
+
+  for (const heading of releaseHeadings) {
+    assert.match(
+      heading,
+      /^## \[\d+\.\d+\.\d+\] - \d{4}-\d{2}-\d{2}$/,
+      `every release heading must be bracketed and dated: ${heading}`,
+    );
+  }
+});
+
 const youtubeToolsSource = await readFile(new URL("../extensions/youtube-tools.ts", import.meta.url), "utf8");
 const { MAX_DESCRIPTION_CHARS } = await import("../lib/formatters.ts");
 
