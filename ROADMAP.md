@@ -26,7 +26,7 @@ maintenance seeds.
 | Tools | `youtube_search`, `youtube_video_details`, `youtube_transcript` |
 | Commands | `/youtube:login`, `/youtube:status`, `/youtube:logout` |
 | Auth | `YOUTUBE_API_KEY` env var → stored key (`~/.pi/agent/pi-youtube-tools-auth.json`, mode 600) |
-| Transcript dep | `youtube-transcript-plus`: declared range `^2.0.1`; resolved to `2.0.3` in the `main` lockfile |
+| Transcript dep | `youtube-transcript-plus`: declared range `^2.0.1`; resolved to `2.0.5` in the `main` lockfile |
 | Node runtime | `engines.node` **>= 20** (declared in 0.1.x) |
 | CI | Node 22, `npm run ci` = typecheck + `node --test` + `npm pack --dry-run` |
 | Publishing | npm Trusted Publishing (OIDC), `auto-release.yml` → `publish.yml`, no `NPM_TOKEN` |
