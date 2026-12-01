@@ -29,7 +29,7 @@ maintenance seeds.
 | Transcript dep | `youtube-transcript-plus`: declared range `^2.0.1`; resolved to `2.0.3` in the `main` lockfile |
 | Node runtime | `engines.node` **>= 20** (declared in 0.1.x) |
 | CI | Node 22, `npm run ci` = typecheck + `node --test` + `npm pack --dry-run` |
-| Publishing | npm Trusted Publishing (OIDC), `auto-release.yml` → `publish.yml`, no `NPM_TOKEN` |
+| Publishing | npm Trusted Publishing (OIDC), no `NPM_TOKEN`; `auto-release.yml` (**Release (manual)**) runs only on `workflow_dispatch` from `main`, then → `publish.yml` |
 | Dependency hygiene | Dependabot weekly (npm + github-actions), grouped minor/patch |
 
 ### Recent releases
