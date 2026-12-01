@@ -33,4 +33,4 @@ npm version patch
 git push
 ```
 
-After merge to `main`, `auto-release.yml` creates the semver tag and GitHub release, then dispatches `publish.yml`. See [`docs/release.md`](docs/release.md) for the full flow.
+Merging to `main` does not create a release on its own: `auto-release.yml` is named **Release (manual)** and runs only on `workflow_dispatch` from `main`. After the version bump is merged, dispatch that workflow; it creates the semver tag and GitHub release, then dispatches `publish.yml`. See [`docs/release.md`](docs/release.md) for the full flow.
