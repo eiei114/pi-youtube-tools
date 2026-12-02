@@ -2,10 +2,10 @@
   "schema_version": 1,
   "verification_contract": "pi-sdk-behavior-v2",
   "sdk_versions": {
-    "@earendil-works/pi-agent-core": "1.5.0",
-    "@earendil-works/pi-ai": "1.5.0",
-    "@earendil-works/pi-coding-agent": "1.5.0",
-    "@earendil-works/pi-tui": "1.5.0"
+    "@earendil-works/pi-agent-core": "1.6.0",
+    "@earendil-works/pi-ai": "1.6.0",
+    "@earendil-works/pi-coding-agent": "1.6.0",
+    "@earendil-works/pi-tui": "1.6.0"
   },
   "platform": "win32",
   "model_inference": "deterministic offline provider; actual Pi RPC host, package extension lifecycle and tool executions",
@@ -48,12 +48,12 @@
       "command": "npm run smoke:pi",
       "exit_code": 0,
       "passed": true,
-      "evidence": "{\"exit_code\":0,\"agent_settled\":true,\"records\":[{\"type\":\"extension_ui_request\",\"method\":\"setStatus\",\"statusKey\":\"pi-youtube-tools-smoke\",\"statusText\":\"probe-ready\"},{\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"started\"}},{\"type\":\"message_end\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"toolCall\",\"name\":\"youtube_search\",\"arguments\":{\"query\":\"offline-error\",\"maxResults\":1}}],\"api\":\"openai-completions\",\"provider\":\"pi-youtube-tools-smoke\",\"model\":\"deterministic\",\"usage\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"totalTokens\":0,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"toolUse\",\"thinkingLevel\":\"off\"}},{\"type\":\"tool_execution_start\",\"toolName\":\"youtube_search\",\"args\":{\"query\":\"offline-error\",\"maxResults\":1}},{\"type\":\"tool_execution_end\",\"toolName\":\"youtube_search\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Offline smoke quota exceeded Check API key, enabled APIs, and quota.\"}],\"details\":{\"error\":\"Offline smoke quota exceeded Check API key, enabled APIs, and quota.\"}},\"isError\":false},{\"type\":\"message_end\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"case\\\":\\\"error_path\\\",\\\"registeredTools\\\":[\\\"youtube_search\\\",\\\"youtube_transcript\\\",\\\"youtube_video_details\\\"]}\"}],\"api\":\"openai-completions\",\"provider\":\"pi-youtube-tools-smoke\",\"model\":\"deterministic\",\"usage\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"totalTokens\":0,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"thinkingLevel\":\"off\"}},{\"type\":\"agent_settled\",\"aborted\":false}],\"audit\":[{\"path\":\"/youtube/v3/search\",\"outcome\":\"quota_error\"}],\"diagnostics\":[],\"process_error\":null}",
+      "evidence": "{\"exit_code\":0,\"agent_settled\":true,\"records\":[{\"type\":\"extension_ui_request\",\"method\":\"setStatus\",\"statusKey\":\"pi-youtube-tools-smoke\",\"statusText\":\"probe-ready\"},{\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"started\"}},{\"type\":\"message_end\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"toolCall\",\"name\":\"youtube_search\",\"arguments\":{\"query\":\"offline-error\",\"maxResults\":1}}],\"api\":\"openai-completions\",\"provider\":\"pi-youtube-tools-smoke\",\"model\":\"deterministic\",\"usage\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"totalTokens\":0,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"toolUse\",\"thinkingLevel\":\"off\"}},{\"type\":\"tool_execution_start\",\"toolName\":\"youtube_search\",\"args\":{\"query\":\"offline-error\",\"maxResults\":1}},{\"type\":\"tool_execution_end\",\"toolName\":\"youtube_search\",\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"YouTube API request failed (HTTP 403) Check API key, enabled APIs, and quota.\"}],\"details\":{\"error\":\"YouTube API request failed (HTTP 403) Check API key, enabled APIs, and quota.\"}},\"isError\":false},{\"type\":\"message_end\",\"message\":{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"{\\\"case\\\":\\\"error_path\\\",\\\"registeredTools\\\":[\\\"youtube_search\\\",\\\"youtube_transcript\\\",\\\"youtube_video_details\\\"]}\"}],\"api\":\"openai-completions\",\"provider\":\"pi-youtube-tools-smoke\",\"model\":\"deterministic\",\"usage\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"totalTokens\":0,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"thinkingLevel\":\"off\"}},{\"type\":\"agent_settled\",\"aborted\":false}],\"audit\":[{\"path\":\"/youtube/v3/search\",\"outcome\":\"quota_error\"}],\"diagnostics\":[],\"process_error\":null}",
       "assertions": [
         {
           "id": "handled_error",
           "expected": "A YouTube API quota error is returned as a handled tool result without an unhandled host error",
-          "observed": "{\"isError\":false,\"error\":\"Offline smoke quota exceeded Check API key, enabled APIs, and quota.\",\"audit\":[{\"path\":\"/youtube/v3/search\",\"outcome\":\"quota_error\"}]}",
+          "observed": "{\"isError\":false,\"error\":\"YouTube API request failed (HTTP 403) Check API key, enabled APIs, and quota.\",\"audit\":[{\"path\":\"/youtube/v3/search\",\"outcome\":\"quota_error\"}]}",
           "passed": true
         }
       ]
@@ -90,12 +90,12 @@
       "command": "npm run smoke:pi",
       "exit_code": 0,
       "passed": true,
-      "evidence": "{\"exit_code\":0,\"stdout\":\"1.5.0\",\"diagnostics\":[]}",
+      "evidence": "{\"exit_code\":0,\"stdout\":\"1.6.0\",\"diagnostics\":[]}",
       "assertions": [
         {
           "id": "native_shell_boundary",
           "expected": "The native host shell launches the locally pinned Pi CLI and returns exactly its installed version",
-          "observed": "{\"exitCode\":0,\"stdout\":\"1.5.0\",\"expectedVersion\":\"1.5.0\"}",
+          "observed": "{\"exitCode\":0,\"stdout\":\"1.6.0\",\"expectedVersion\":\"1.6.0\"}",
           "passed": true
         }
       ]
