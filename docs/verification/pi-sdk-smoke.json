@@ -7,7 +7,7 @@
     "@earendil-works/pi-coding-agent": "1.6.0",
     "@earendil-works/pi-tui": "1.6.0"
   },
-  "platform": "linux",
+  "platform": "win32",
   "model_inference": "deterministic offline provider; actual Pi RPC host, package extension lifecycle and tool executions",
   "external_api_boundary": "YouTube Data API responses are deterministic local fetch fixtures; all other fetch requests are blocked offline and recorded",
   "unhandled_errors": 0,
