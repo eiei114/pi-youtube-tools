@@ -9,6 +9,7 @@ const MAX_SEARCH_TITLE_CHARS = 120;
 const MAX_SEARCH_CHANNEL_CHARS = 80;
 const MAX_SEARCH_SNIPPET_CHARS = 120;
 const TRUNCATION_MARKER_PATTERN = /\n\n\[truncated \d+ chars\]$/;
+const MAX_UNICODE_CODE_POINT = 0x10ffff;
 
 export function formatIso8601Duration(value: string | null | undefined): string | undefined {
   if (!value) return undefined;
@@ -28,10 +29,19 @@ export function formatIso8601Duration(value: string | null | undefined): string 
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
+function decodeNumericEntity(code: number, entity: string): string {
+  // Malformed numeric references must not throw or leak unusable characters into tool
+  // output, so keep the entity verbatim when it cannot be a printable code point.
+  if (!Number.isInteger(code) || code < 0 || code > MAX_UNICODE_CODE_POINT) return entity;
+  if (code >= 0xd800 && code <= 0xdfff) return entity;
+  if (code <= 0x1f || (code >= 0x7f && code <= 0x9f)) return entity;
+  return String.fromCodePoint(code);
+}
+
 export function decodeHtmlEntities(text: string): string {
   return text
-    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-fA-F]+);/g, (entity, hex) => decodeNumericEntity(parseInt(hex, 16), entity))
+    .replace(/&#(\d+);/g, (entity, code) => decodeNumericEntity(Number(code), entity))
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
     .replace(/&#39;/g, "'")
