@@ -13,6 +13,17 @@ function assertCappedOutput(text, fullOutputLength) {
   assert.equal(Number(marker[1]), fullOutputLength - retainedLength);
 }
 
+const MALFORMED_NUMERIC_ENTITIES = ["&#x110000;", "&#9999999999;", "&#xD800;", "&#0;", "&#-5;"];
+
+function assertPrintable(text, context) {
+  assert.doesNotMatch(
+    text,
+    /[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/,
+    `${context} must not contain C0/C1 control characters`,
+  );
+  assert.doesNotMatch(text, /[\ud800-\udfff]/, `${context} must not contain lone surrogates`);
+}
+
 test("formatSearchResults renders lean markdown output", () => {
   const text = formatters.formatSearchResults("roblox", [
     {
@@ -102,6 +113,29 @@ test("formatVideoDetailsMap caps its complete output and reports omitted charact
   assertCappedOutput(formatters.formatVideoDetailsMap({ [videoId]: details }), untruncatedLength);
 });
 
+test("formatVideoDetailsMap renders details carrying out-of-range entities", () => {
+  const text = formatters.formatVideoDetailsMap({
+    abc12345678: {
+      id: "abc12345678",
+      title: "Title &#x110000;",
+      channelId: "chan1",
+      channelTitle: "Creator",
+      publishedAt: "2026-01-01T00:00:00Z",
+      duration: "PT10M30S",
+      viewCount: 1000,
+      likeCount: 50,
+      commentCount: 5,
+      description: "body &#0; tail",
+    },
+  });
+
+  assert.match(text, /YOUTUBE VIDEO DETAILS/);
+  assert.match(text, /duration: 10:30/);
+  assert.match(text, /Title &#x110000;/);
+  assert.doesNotMatch(text, /RangeError/);
+  assertPrintable(text, "video details output");
+});
+
 test("truncateText appends truncation marker", () => {
   const text = formatters.truncateText("abcdefghij", 5);
   assert.match(text, /\[truncated 5 chars\]/);
@@ -154,6 +188,21 @@ test("decodeHtmlEntities decodes common YouTube API entities", () => {
   assert.equal(formatters.decodeHtmlEntities("A &amp; B &lt; C"), "A & B < C");
 });
 
+test("decodeHtmlEntities keeps malformed numeric entities instead of throwing", () => {
+  for (const entity of MALFORMED_NUMERIC_ENTITIES) {
+    const decoded = formatters.decodeHtmlEntities(`a${entity}b`);
+    assert.equal(decoded, `a${entity}b`);
+    assertPrintable(decoded, `decoded "${entity}"`);
+  }
+});
+
+test("decodeHtmlEntities still decodes valid entities", () => {
+  assert.equal(formatters.decodeHtmlEntities("&#39;"), "'");
+  assert.equal(formatters.decodeHtmlEntities("&amp;"), "&");
+  assert.equal(formatters.decodeHtmlEntities("&lt;"), "<");
+  assert.equal(formatters.decodeHtmlEntities("&#x1F600;"), "\u{1F600}");
+});
+
 test("formatSearchResults decodes HTML entities in titles", () => {
   const text = formatters.formatSearchResults("roblox", [
     {
@@ -169,6 +218,25 @@ test("formatSearchResults decodes HTML entities in titles", () => {
   assert.match(text, /PAPA PIZZA'S PRISON RUN!/);
   assert.doesNotMatch(text, /&#39;/);
   assert.match(text, /Bacon&Roblox/);
+});
+
+test("formatSearchResults renders results carrying out-of-range entities", () => {
+  const text = formatters.formatSearchResults("roblox", [
+    {
+      videoId: "PisjPwPA1Vo",
+      title: "A &#x110000; B",
+      channelId: "chan123",
+      channelTitle: "Creator &#9999999999;",
+      publishedAt: "2026-05-29T17:30:06Z",
+      descriptionSnippet: "snippet &#xD800; tail",
+    },
+  ]);
+
+  assert.match(text, /YOUTUBE SEARCH/);
+  assert.match(text, /Results: 1/);
+  assert.match(text, /A &#x110000; B/);
+  assert.doesNotMatch(text, /RangeError/);
+  assertPrintable(text, "search output");
 });
 
 test("formatSearchResults keeps snippets compact and single-line", () => {
@@ -216,6 +284,21 @@ test("formatTranscriptMap decodes HTML entities in transcript text", () => {
   assert.match(text, /you're not subscribed/);
   assert.match(text, /I'm out\./);
   assert.doesNotMatch(text, /&#39;/);
+});
+
+test("formatTranscriptMap renders transcripts carrying out-of-range entities", () => {
+  const text = formatters.formatTranscriptMap({
+    abc12345678: {
+      format: "full_text",
+      text: "bad &#x110000; entity &#9999999999;",
+    },
+  });
+
+  assert.match(text, /YOUTUBE TRANSCRIPTS/);
+  assert.match(text, /format: full_text/);
+  assert.match(text, /bad &#x110000; entity &#9999999999;/);
+  assert.doesNotMatch(text, /RangeError/);
+  assertPrintable(text, "transcript output");
 });
 
 test("formatTranscriptMap caps its complete output and reports omitted characters", () => {

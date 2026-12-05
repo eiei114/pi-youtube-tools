@@ -10,6 +10,12 @@ This project follows semantic versioning.
 
 - Keep opening transcript captions starting before 40 seconds in input order, even when the provider returns captions out of chronological order.
 
+## [0.1.23] - 2026-12-10
+
+### Fixed
+
+- Decode HTML entities without throwing on out-of-range numeric references: malformed numeric entities stay verbatim in search, video details, and transcript output instead of raising `RangeError` or emitting control characters and lone surrogates.
+
 ## [0.1.22] - 2026-12-07
 
 ### Changed
