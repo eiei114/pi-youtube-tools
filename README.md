@@ -19,6 +19,13 @@
 
 This package targets the same workflows as external YouTube MCP servers, but ships as a Pi package: tools load in-process, auth stays local, and output is formatted for agent context limits.
 
+## Features
+
+- Three registered tools — `youtube_search`, `youtube_video_details`, and `youtube_transcript` — load in-process, with no MCP daemon to run.
+- Command-first auth: `/youtube:login` captures the API key through the extension UI, hidden from the model.
+- Secret-safe `/youtube:status` reports whether a key is configured and its source without revealing the key.
+- Bounded output guards keep tool responses within agent context and Pi clipboard/TUI limits.
+
 ## Tools
 
 | Tool | Purpose |
@@ -110,7 +117,7 @@ pi -e .
 
 Then ask Pi to search YouTube, fetch video details, or read a transcript.
 
-## Package layout
+## Package contents
 
 | Path | Purpose |
 |---|---|
