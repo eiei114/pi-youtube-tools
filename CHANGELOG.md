@@ -10,6 +10,12 @@ This project follows semantic versioning.
 
 - Keep opening transcript captions starting before 40 seconds in input order, even when the provider returns captions out of chronological order.
 
+## [0.1.22] - 2026-12-07
+
+### Changed
+
+- Refresh README to the Pi extension template section set: add a `Features` section and rename `Package layout` to `Package contents`.
+
 ## [0.1.21] - 2026-12-02
 
 ### Changed
