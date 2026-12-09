@@ -10,6 +10,12 @@ This project follows semantic versioning.
 
 - Keep opening transcript captions starting before 40 seconds in input order, even when the provider returns captions out of chronological order.
 
+## [0.1.24] - 2026-12-10
+
+### Fixed
+
+- Normalize non-canonical ISO 8601 durations in `youtube_video_details` output: an overflowing seconds or minutes group now carries into the next unit, so `PT90S` renders `1:30`, `PT1M90S` renders `2:30`, `PT3600S` and `PT60M` render `1h`, and `PT1H90S` renders `1h 1m` instead of impossible values such as `0:90` or `60:00`.
+
 ## [0.1.23] - 2026-12-10
 
 ### Fixed

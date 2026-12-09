@@ -74,6 +74,16 @@ test("formatIso8601Duration renders human-readable durations", () => {
   assert.equal(formatters.formatIso8601Duration("not-a-duration"), undefined);
 });
 
+test("formatIso8601Duration normalizes non-canonical duration groups", () => {
+  // ISO 8601 allows an overflowing seconds or minutes group; carrying the overflow
+  // keeps the rendered value a readable clock duration instead of "0:90".
+  assert.equal(formatters.formatIso8601Duration("PT90S"), "1:30");
+  assert.equal(formatters.formatIso8601Duration("PT3600S"), "1h");
+  assert.equal(formatters.formatIso8601Duration("PT1M90S"), "2:30");
+  assert.equal(formatters.formatIso8601Duration("PT60M"), "1h");
+  assert.equal(formatters.formatIso8601Duration("PT1H90S"), "1h 1m");
+});
+
 test("formatVideoDetailsMap renders formatted durations", () => {
   const text = formatters.formatVideoDetailsMap({
     abc12345678: {
@@ -91,6 +101,28 @@ test("formatVideoDetailsMap renders formatted durations", () => {
 
   assert.match(text, /duration: 10:30/);
   assert.doesNotMatch(text, /PT10M30S/);
+});
+
+test("video details normalize a non-canonical duration in text and details", () => {
+  const item = {
+    id: "abc12345678",
+    title: "Title",
+    channelId: "chan1",
+    channelTitle: "Creator",
+    publishedAt: "2026-01-01T00:00:00Z",
+    duration: "PT1M90S",
+    viewCount: 1000,
+    likeCount: 50,
+    commentCount: 5,
+  };
+
+  const text = formatters.formatVideoDetailsMap({ abc12345678: item });
+  const compact = formatters.compactVideoDetailsMap({ abc12345678: item });
+
+  assert.match(text, /duration: 2:30/);
+  assert.doesNotMatch(text, /PT1M90S/);
+  assert.doesNotMatch(text, /duration: 1:90/);
+  assert.equal(compact.abc12345678?.duration, "2:30");
 });
 
 test("formatVideoDetailsMap caps its complete output and reports omitted characters", () => {
