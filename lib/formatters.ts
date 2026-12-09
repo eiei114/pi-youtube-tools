@@ -16,9 +16,14 @@ export function formatIso8601Duration(value: string | null | undefined): string 
   const match = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/i.exec(value.trim());
   if (!match || (!match[1] && !match[2] && !match[3])) return undefined;
 
-  const hours = Number(match[1] ?? 0);
-  const minutes = Number(match[2] ?? 0);
+  // ISO 8601 also allows non-canonical groups such as PT90S or PT60M, so carry the
+  // overflow before formatting to keep the rendered duration a valid clock value.
+  let hours = Number(match[1] ?? 0);
+  let minutes = Number(match[2] ?? 0);
   const seconds = Number(match[3] ?? 0);
+  minutes += Math.floor(seconds / 60);
+  hours += Math.floor(minutes / 60);
+  minutes %= 60;
 
   if (hours > 0) {
     const parts = [`${hours}h`];
@@ -26,7 +31,7 @@ export function formatIso8601Duration(value: string | null | undefined): string 
     return parts.join(" ");
   }
 
-  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+  return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
 function decodeNumericEntity(code: number, entity: string): string {
