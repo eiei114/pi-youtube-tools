@@ -10,6 +10,12 @@ This project follows semantic versioning.
 
 - Keep opening transcript captions starting before 40 seconds in input order, even when the provider returns captions out of chronological order.
 
+## [0.1.25] - 2026-12-11
+
+### Changed
+
+- Verify extension compatibility with Pi SDK 1.8.0: the pinned `@earendil-works` 1.8.0 group keeps every extension path this package uses (`registerTool`, `registerCommand`, `ctx.ui.notify`, `ctx.ui.input`), and the Pi SDK smoke record is regenerated from a real Windows host run.
+
 ## [0.1.24] - 2026-12-10
 
 ### Fixed
