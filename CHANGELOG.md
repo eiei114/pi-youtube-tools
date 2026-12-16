@@ -10,6 +10,12 @@ This project follows semantic versioning.
 
 - Keep opening transcript captions starting before 40 seconds in input order, even when the provider returns captions out of chronological order.
 
+## [0.1.26] - 2026-12-16
+
+### Fixed
+
+- Keep `youtube_transcript` `key_segments` sections disjoint: the `outro` window now starts no earlier than the 40-second hook window ends, so a video shorter than 70 seconds returns its captions once in `hook` and an empty `outro` instead of repeating them. An empty outro renders as one explicit `outro: nothing after the hook window` line rather than a heading over a blank block.
+
 ## [0.1.25] - 2026-12-11
 
 ### Changed

@@ -45,6 +45,15 @@ test("docs/examples.md documents the compare-three-videos walkthrough", () => {
   assert.match(examples, /`language_unavailable`/);
 });
 
+test("README and examples document both caption windows and the no-overlap guarantee", () => {
+  for (const doc of [readme, examples]) {
+    assert.match(doc, /\*\*40 seconds\*\*/, `${doc === readme ? "README" : "docs/examples.md"} should name the 40-second hook window`);
+    assert.match(doc, /\*\*30 seconds\*\*/, `${doc === readme ? "README" : "docs/examples.md"} should name the 30-second outro window`);
+    assert.match(doc, /always disjoint|never overlap/, "the docs should guarantee hook and outro never share a caption");
+    assert.match(doc, /outro: nothing after the hook window/, "the docs should show the empty-outro rendering");
+  }
+});
+
 test("docs/examples.md documents /youtube:status source labels", () => {
   assert.match(examples, /\(source: stored\)/);
   assert.match(examples, /`environment`, `stored`, or `none`/);

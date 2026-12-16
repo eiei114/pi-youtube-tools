@@ -304,6 +304,35 @@ test("compactTranscriptDetails caps raw full-text details", () => {
   assert.doesNotMatch(formatted, /\[truncated \d+ chars\][\s\S]*\[truncated \d+ chars\]/);
 });
 
+test("formatTranscriptMap renders an empty outro as one explicit line", () => {
+  const text = formatters.formatTranscriptMap({
+    test1234567: {
+      format: "key_segments",
+      hook: "short video opening",
+      outro: "",
+    },
+  });
+
+  const lines = text.split("\n");
+  assert.ok(lines.includes("outro: nothing after the hook window"));
+  assert.ok(!lines.some((line) => line.trim() === "outro:"), "no outro heading over a blank block");
+  assert.ok(!/outro: nothing after the hook window\n/.test(text), "the empty-outro line carries no block after it");
+  assert.match(text, /hook:\nshort video opening/);
+});
+
+test("formatTranscriptMap keeps a non-empty outro unchanged", () => {
+  const text = formatters.formatTranscriptMap({
+    test1234567: {
+      format: "key_segments",
+      hook: "opening",
+      outro: "closing",
+    },
+  });
+
+  assert.match(text, /outro:\nclosing/);
+  assert.doesNotMatch(text, /nothing after the hook window/);
+});
+
 test("formatTranscriptMap decodes HTML entities in transcript text", () => {
   const text = formatters.formatTranscriptMap({
     test1234567: {

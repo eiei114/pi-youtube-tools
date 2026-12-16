@@ -124,6 +124,12 @@ Search YouTube for "TypeScript generics tutorial", pick the top three results, c
    Thanks for watching — links in the description…
    ```
 
+`hook` keeps captions that start before **40 seconds**; `outro` keeps captions from the last **30 seconds** of the video and never starts before the 40-second hook boundary. The two sections never overlap, so a caption appears in `hook` or `outro` but not both. A video shorter than 70 seconds returns its captions once in `hook` and an empty `outro`, rendered as one explicit line:
+
+```txt
+outro: nothing after the hook window
+```
+
 If a transcript is unavailable for the requested language, `details.transcripts[videoId]` is `null` and `details.transcriptDiagnostics[videoId]` explains why (for example `language_unavailable`) and what to try next.
 
 ## Tool parameters (reference)

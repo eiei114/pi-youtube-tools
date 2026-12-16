@@ -197,8 +197,11 @@ export function formatTranscriptMap(
       lines.push("hook:");
       lines.push(truncateText(displayText(transcript.hook ?? ""), MAX_TRANSCRIPT_SEGMENT_CHARS));
       lines.push("");
-      lines.push("outro:");
-      lines.push(truncateText(displayText(transcript.outro ?? ""), MAX_TRANSCRIPT_SEGMENT_CHARS));
+      const outro = truncateText(displayText(transcript.outro ?? ""), MAX_TRANSCRIPT_SEGMENT_CHARS);
+      // An empty outro covers a video that ended inside the hook window; render it as one
+      // explicit line so the output never shows a heading over a blank block.
+      lines.push(outro ? "outro:" : "outro: nothing after the hook window");
+      if (outro) lines.push(outro);
     }
     lines.push("");
   }
