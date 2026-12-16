@@ -89,7 +89,7 @@ For help with missing keys, API 403/quota errors, or unavailable captions, see t
 2. **Inspect** — `youtube_video_details` for one or more `videoId` values from search results.
 3. **Read captions** — `youtube_transcript` when spoken content matters.
 
-`youtube_transcript` defaults to `key_segments` (intro hook + outro) to save tokens. Use `format: full_text` only when you need more of the transcript. When captions are unavailable, `details.transcripts[videoId]` stays `null` and `details.transcriptDiagnostics[videoId]` explains the attempted `lang`, a conservative reason code, and whether to retry, switch language, or choose another video.
+`youtube_transcript` defaults to `key_segments` (intro hook + outro) to save tokens. `hook` keeps captions that start before **40 seconds**; `outro` keeps captions from the last **30 seconds** of the video and starts no earlier than the 40-second hook boundary, so the two sections are always disjoint: a caption appears in `hook` or `outro`, never both. A video shorter than 70 seconds therefore returns its captions once in `hook` and an empty `outro`, rendered as one explicit line (`outro: nothing after the hook window`). Use `format: full_text` only when you need more of the transcript. When captions are unavailable, `details.transcripts[videoId]` stays `null` and `details.transcriptDiagnostics[videoId]` explains the attempted `lang`, a conservative reason code, and whether to retry, switch language, or choose another video.
 
 See [`docs/examples.md`](docs/examples.md) for copy-paste examples.
 

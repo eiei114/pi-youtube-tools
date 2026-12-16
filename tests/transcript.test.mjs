@@ -52,10 +52,85 @@ test("key_segments processing skips unused duration metadata", async () => {
     transcript: {
       format: "key_segments",
       hook: "hello",
-      outro: "hello",
+      outro: "",
     },
   });
   assert.equal(durationReads, 0);
+});
+
+test("key_segments keeps hook and outro disjoint on a 60-second track", async () => {
+  const captions = Array.from({ length: 13 }, (_, index) => segment(`t${index * 5}`, index * 5));
+  const result = await transcript.getTranscriptWithDiagnostics("abc12345678", {
+    format: "key_segments",
+    fetcher: async () => captions,
+  });
+
+  assert.deepEqual(result.transcript, {
+    format: "key_segments",
+    hook: "t0 t5 t10 t15 t20 t25 t30 t35",
+    outro: "t40 t45 t50 t55 t60",
+  });
+
+  const hookTexts = result.transcript.hook.split(" ");
+  const outroTexts = result.transcript.outro.split(" ");
+  assert.deepEqual(
+    outroTexts.filter((text) => hookTexts.includes(text)),
+    [],
+    "a caption must belong to exactly one section",
+  );
+  assert.ok(outroTexts.includes("t40"), "captions at the 40-second boundary belong to the outro");
+  assert.equal(outroTexts.join(" "), "t40 t45 t50 t55 t60");
+});
+
+test("key_segments returns a sub-40-second track once in the hook with an empty outro", async () => {
+  const captions = [0, 5, 10, 15, 20, 25, 30, 35].map((offset) => segment(`t${offset}`, offset));
+  const result = await transcript.getTranscriptWithDiagnostics("abc12345678", {
+    format: "key_segments",
+    fetcher: async () => captions,
+  });
+
+  assert.deepEqual(result.transcript, {
+    format: "key_segments",
+    hook: "t0 t5 t10 t15 t20 t25 t30 t35",
+    outro: "",
+  });
+});
+
+test("key_segments keeps the existing windows for a track longer than both windows", async () => {
+  const captions = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90].map((offset) => segment(`t${offset}`, offset));
+  const result = await transcript.getTranscriptWithDiagnostics("abc12345678", {
+    format: "key_segments",
+    fetcher: async () => captions,
+  });
+
+  assert.deepEqual(result.transcript, {
+    format: "key_segments",
+    hook: "t0 t10 t20 t30",
+    outro: "t60 t70 t80 t90",
+  });
+});
+
+test("out-of-order outros keep the latest anchor and stay disjoint from the hook", async () => {
+  const result = await transcript.getTranscriptWithDiagnostics("abc12345678", {
+    format: "key_segments",
+    fetcher: async () => [
+      segment("on the hook boundary", 40),
+      segment("latest caption", 55),
+      segment("inside the hook", 20),
+      segment("final early element", 5),
+    ],
+  });
+
+  assert.deepEqual(result.transcript, {
+    format: "key_segments",
+    hook: "inside the hook final early element",
+    outro: "on the hook boundary latest caption",
+  });
+  assert.doesNotMatch(
+    result.transcript.outro,
+    /inside the hook|final early element/,
+    "a trailing early caption must not pull pre-hook captions into the outro",
+  );
 });
 
 test("getTranscriptWithDiagnostics keeps out-of-order opening captions in input order", async () => {

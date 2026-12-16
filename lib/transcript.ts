@@ -102,7 +102,10 @@ function extractOutro(segments: readonly TranscriptSegmentView[]): string {
     previousOffset = offset;
   }
 
-  const outroStart = Math.max(0, latestStart - OUTRO_DURATION_SECONDS);
+  // Both fallback flavours start the outro no earlier than the hook window ends, so a
+  // caption belongs to exactly one section even on a video shorter than the sum of both
+  // windows. A video that ends inside the hook window keeps full coverage in the hook.
+  const outroStart = Math.max(HOOK_DURATION_SECONDS, latestStart - OUTRO_DURATION_SECONDS);
   if (!chronological) {
     const outroSegments = segments.filter((segment) => segmentStartSeconds(segment) >= outroStart);
     return outroSegments.map((segment) => segment.text).join(" ").trim();
