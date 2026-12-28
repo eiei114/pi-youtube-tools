@@ -10,6 +10,12 @@ This project follows semantic versioning.
 
 - Keep opening transcript captions starting before 40 seconds in input order, even when the provider returns captions out of chronological order.
 
+## [0.1.28] - 2026-12-29
+
+### Changed
+
+- Dependabot: chore(deps-dev): bump the pi-sdk group with 4 updates (#109).
+
 ## [0.1.27] - 2026-12-22
 
 ### Changed
